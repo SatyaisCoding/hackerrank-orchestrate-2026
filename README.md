@@ -1,42 +1,70 @@
-# HackerRank Orchestrate
+# Damage Claim Verification AI
 
-Starter repository for the **HackerRank Orchestrate** 24-hour hackathon.
+A multi-modal AI pipeline that automates insurance damage-claim verification by analyzing images and structured data using GPT-4o.
 
-Build a system that verifies visual evidence for damage claims across three object types: **cars**, **laptops**, and **packages**.
+## Overview
+Built in ~10 hours for HackerRank's Orchestrate June 2026 challenge, this project uses structured prompting with a multi-modal LLM to assess damage claims — reducing manual review time and flagging inconsistencies automatically.
 
-Your system will receive claim conversations, one or more submitted images, user claim history, and minimum evidence requirements. It must decide whether the submitted images support the claim, contradict it, or do not provide enough information.
+## Result
+🏆 **Ranked #273 / 1,773 (Top 15%)** — [View leaderboard](https://www.hackerrank.com/contests/hackerrank-orchestrate-june26/challenges/multi-modal-review/leaderboard)
 
-Read [`problem_statement.md`](./problem_statement.md) for the full task spec, input/output schema, and allowed values.
+![HackerRank Orchestrate Certificate](doc/certificate.png)
 
----
+## Tech Stack
+- Python
+- GPT-4o (multi-modal)
+- Structured prompting
 
-## Contents
+## How it works
+1. Accepts a damage claim submission (image + claim details)
+2. Analyzes the image using GPT-4o's vision capabilities
+3. Cross-references visual damage assessment against claim description
+4. Flags inconsistencies or approves the claim based on structured output
 
-1. [Repository layout](#repository-layout)
-2. [What you need to build](#what-you-need-to-build)
-3. [Where your code goes](#where-your-code-goes)
-4. [Quickstart](#quickstart)
-5. [Evaluation](#evaluation)
-6. [Chat transcript logging](#chat-transcript-logging)
-7. [Submission](#submission)
-8. [Judge interview](#judge-interview)
+## Setup
+```bash
+git clone https://github.com/SatyaisCoding/hackerrank-orchestrate-2026.git
+cd hackerrank-orchestrate-2026
+pip install -r code/requirements.txt
+```
 
----
+Set your OpenAI API key:
+```bash
+# Create a .env file (never commit this)
+echo "OPENAI_API_KEY=your-key-here" > .env
+```
 
-## Repository layout
+Run predictions:
+```bash
+python code/main.py --input dataset/claims.csv --output output.csv
+```
+
+Run evaluation:
+```bash
+python code/evaluation/main.py
+```
+
+## Repository Layout
 
 ```text
 .
 ├── AGENTS.md                         # Rules for AI coding tools + transcript logging
 ├── problem_statement.md              # Full task description and I/O schema
 ├── README.md                         # You are here
-├── code/                             # Build your solution here
-│   ├── main.py                       # Suggested terminal entry point
+├── code/                             # Full solution
+│   ├── main.py                       # Main entry point
+│   ├── prompt.py                     # Prompt engineering with few-shot examples
+│   ├── vlm_client.py                 # VLM client with HEIC/AVIF auto-conversion
+│   ├── evidence_checker.py           # Evidence standard checker
+│   ├── history_checker.py            # User history risk checker
+│   ├── evaluate.py                   # Evaluation wrapper
+│   ├── README.md                     # Detailed code documentation
 │   └── evaluation/
-│       └── main.py                   # Suggested evaluation entry point
+│       ├── main.py                   # Evaluation entry point
+│       └── evaluation_report.md      # Strategy comparison and metrics
 └── dataset/
     ├── sample_claims.csv             # Inputs + expected outputs for development
-    ├── claims.csv                    # Inputs only; run your system on these rows
+    ├── claims.csv                    # Inputs only; predictions target
     ├── user_history.csv              # Historical claim counts and risk context
     ├── evidence_requirements.csv     # Minimum image evidence requirements
     └── images/
@@ -44,118 +72,5 @@ Read [`problem_statement.md`](./problem_statement.md) for the full task spec, in
         └── test/                     # Images referenced by claims.csv
 ```
 
----
-
-## What you need to build
-
-A system that, for each row in `dataset/claims.csv`, produces one row in `output.csv`.
-
-Input fields:
-
-| Column | Meaning |
-|---|---|
-| `user_id` | User submitting the claim; use this to look up `dataset/user_history.csv` |
-| `image_paths` | One or more submitted image paths, separated by semicolons |
-| `user_claim` | Chat transcript describing the issue |
-| `claim_object` | `car`, `laptop`, or `package` |
-
-Required output fields:
-
-| Column | Meaning |
-|---|---|
-| `evidence_standard_met` | Whether the image set is sufficient to evaluate the claim |
-| `evidence_standard_met_reason` | Short reason for the evidence decision |
-| `risk_flags` | Semicolon-separated risk flags, or `none` |
-| `issue_type` | Visible issue type |
-| `object_part` | Relevant object part |
-| `claim_status` | `supported`, `contradicted`, or `not_enough_information` |
-| `claim_status_justification` | Concise explanation grounded in the image evidence |
-| `supporting_image_ids` | Image IDs supporting the decision, or `none` |
-| `valid_image` | Whether the image set is usable for automated review |
-| `severity` | `none`, `low`, `medium`, `high`, or `unknown` |
-
-Hard requirements:
-
-- Must read the provided CSV files and local images.
-- Must produce `output.csv` with the exact schema in `problem_statement.md`.
-- Must include an evaluation workflow
-- Must avoid hardcoded test labels or file-specific answers.
-
-Beyond that you are free to bring your own approach: VLMs, LLMs, structured prompting, rule layers, batching, caching, evaluation pipelines, model comparison, or anything else.
-
----
-
-## Where your code goes
-
-All of your work belongs in [`code/`](./code/). The repo ships with empty starter files that you can grow into your full solution.
-
-Suggested conventions:
-
-- Put your main runnable solution in `code/main.py`, or document your own entry point clearly.
-- Put evaluation code under `code/evaluation/` or an `evaluation/` folder included in your final `code.zip`.
-- Write final predictions to `output.csv`.
-
----
-
-## Quickstart
-
-Clone this repository:
-
-```bash
-git clone git@github.com:interviewstreet/hackerrank-orchestrate-june26.git
-cd hackerrank-orchestrate-june26
-```
-
-You are free to use any language or runtime. Python, JavaScript, and TypeScript are all reasonable choices.
-
----
-
-## Evaluation
-
-The evaluation report should include:
-
-- metrics on `dataset/sample_claims.csv`
-- at least two strategies, prompts, or model configurations compared
-- the final strategy used for `output.csv`
-- operational analysis covering model calls, token usage, image usage, approximate cost, runtime, and TPM/RPM considerations
-
----
-
-## Chat transcript logging
-
-This repo ships with an `AGENTS.md` that modern AI coding tools may read. It instructs the tool to append conversation turns to a shared log file:
-
-| Platform | Path |
-|---|---|
-| macOS / Linux | `$HOME/hackerrank_orchestrate/log.txt` |
-| Windows | `%USERPROFILE%\hackerrank_orchestrate\log.txt` |
-
-You will upload this log as your chat transcript at submission time. The chat transcript means your conversation with the AI coding tool you used to build the system. It is not the runtime logs, reasoning trace, or conversation history produced by the claim-verification agent you are building.
-
-If you use multiple AI tools, include the relevant conversation logs from all of them in the same transcript file. Separate each tool's section with a clear divider and label it with the tool name.
-
-Never paste secrets into the chat. If secrets are needed, use environment variables.
-
----
-
-## Submission
-
-Submit the following files as instructed by HackerRank:
-
-1. **Code zip**: zip your runnable solution, README, prompts/configs, and evaluation folder. Exclude virtualenvs, `node_modules`, build artifacts, and unnecessary generated files.
-2. **Predictions CSV**: your final `output.csv` for all rows in `dataset/claims.csv`.
-3. **Chat transcript**: the `log.txt` from the path in [Chat transcript logging](#chat-transcript-logging).
-
-Before submitting, confirm:
-
-- `output.csv` has one row per row in `dataset/claims.csv`.
-- `output.csv` has the exact required columns in the exact required order.
-- Your evaluation files are included in `code.zip`.
-
----
-
-## Judge interview
-
-After submission, the AI Judge may ask about your approach, implementation decisions, model usage, evaluation strategy, and how you used AI while building the solution.
-
-Be prepared to explain your solution in detail.
+## Author
+Satya Prakash — [LinkedIn](https://www.linkedin.com/in/satyaiscoding/) · [GitHub](https://github.com/SatyaisCoding)
