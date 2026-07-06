@@ -4,6 +4,10 @@ A multi-modal AI pipeline that automates the review of insurance damage claims b
 
 **Result: Ranked #273 out of 1,773 participants (Top 15%)**
 
+![HackerRank Orchestrate Certificate](doc/certificate.png)
+
+[View Leaderboard](https://www.hackerrank.com/contests/hackerrank-orchestrate-june26/challenges/multi-modal-review/leaderboard)
+
 ---
 
 ## What This Project Does
